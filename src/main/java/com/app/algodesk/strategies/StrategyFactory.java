@@ -1,4 +1,4 @@
-package com.app.algodesk.backtest;
+package com.app.algodesk.strategies;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;

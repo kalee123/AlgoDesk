@@ -1,8 +1,7 @@
-package com.app.algodesk.backtest;
+package com.app.algodesk.strategies;
 
 import com.app.algodesk.models.CandleInfo;
-import com.app.algodesk.models.TradeDetails;
-import com.app.algodesk.models.TradeDetails.Direction;
+import com.app.algodesk.strategies.TradeDetails.Direction;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;

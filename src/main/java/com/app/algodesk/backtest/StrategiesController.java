@@ -1,9 +1,7 @@
-package com.app.algodesk.controller;
+package com.app.algodesk.backtest;
 
-import com.app.algodesk.backtest.StrategyFactory;
-import com.app.algodesk.models.BacktestResult;
+import com.app.algodesk.strategies.StrategyFactory;
 import com.app.algodesk.models.HistoricalDataRequest;
-import com.app.algodesk.service.StrategyService;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.http.MediaType;

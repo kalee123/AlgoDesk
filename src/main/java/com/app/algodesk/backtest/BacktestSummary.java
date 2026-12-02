@@ -1,5 +1,6 @@
-package com.app.algodesk.models;
+package com.app.algodesk.backtest;
 
+import com.app.algodesk.strategies.TradeDetails;
 
 import java.util.List;
 import java.util.Map;

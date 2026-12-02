@@ -1,4 +1,4 @@
-package com.app.algodesk.models;
+package com.app.algodesk.strategies;
 
 import java.time.LocalDate;
 

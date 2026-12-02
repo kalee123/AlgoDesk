@@ -1,6 +1,9 @@
-package com.app.algodesk.models;
+package com.app.algodesk.backtest;
 
-import com.app.algodesk.models.TradeDetails.Direction;
+import com.app.algodesk.strategies.TradeDetails;
+
+import com.app.algodesk.strategies.TradeDetails.Direction;
+import com.app.algodesk.models.CandleInfo;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 
