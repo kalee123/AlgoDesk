@@ -1,4 +1,4 @@
-package com.app.algodesk.appsetup;
+package com.app.algodesk.candle;
 
 import java.util.Arrays;
 import java.util.List;

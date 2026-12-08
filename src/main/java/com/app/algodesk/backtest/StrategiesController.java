@@ -1,7 +1,7 @@
 package com.app.algodesk.backtest;
 
 import com.app.algodesk.strategies.StrategyFactory;
-import com.app.algodesk.models.HistoricalDataRequest;
+import com.app.algodesk.candle.HistoricalDataRequest;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.http.MediaType;

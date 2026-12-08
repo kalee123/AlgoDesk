@@ -1,6 +1,6 @@
 package com.app.algodesk.strategies;
 
-import com.app.algodesk.models.CandleInfo;
+import com.app.algodesk.candle.CandleInfo;
 import com.app.algodesk.strategies.TradeDetails.Direction;
 
 import java.time.Instant;

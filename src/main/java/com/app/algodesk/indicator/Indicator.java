@@ -1,6 +1,6 @@
 package com.app.algodesk.indicator;
 
-import com.app.algodesk.models.CandleInfo;
+import com.app.algodesk.candle.CandleInfo;
 
 import java.util.List;
 

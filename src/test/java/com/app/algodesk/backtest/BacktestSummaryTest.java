@@ -3,7 +3,7 @@ package com.app.algodesk.backtest;
 import com.app.algodesk.strategies.TradeDetails;
 
 import com.app.algodesk.strategies.TradeDetails.Direction;
-import com.app.algodesk.models.CandleInfo;
+import com.app.algodesk.candle.CandleInfo;
 import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 

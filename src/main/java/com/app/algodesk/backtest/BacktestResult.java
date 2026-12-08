@@ -1,6 +1,6 @@
 package com.app.algodesk.backtest;
 
-import com.app.algodesk.models.CandleInfo;
+import com.app.algodesk.candle.CandleInfo;
 import com.app.algodesk.strategies.TradeDetails;
 
 import java.util.List;

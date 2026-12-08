@@ -1,4 +1,4 @@
-package com.app.algodesk.models;
+package com.app.algodesk.candle;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
