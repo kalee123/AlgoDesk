@@ -1,8 +1,8 @@
 package com.app.algodesk.exception;
 
 import com.app.algodesk.controller.InstrumentController;
-import com.app.algodesk.candle.CandleInfo;
-import com.app.algodesk.candle.CandleService;
+import com.app.algodesk.models.CandleInfo;
+import com.app.algodesk.service.CandleService;
 import com.app.algodesk.service.InstrumentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

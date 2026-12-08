@@ -1,10 +1,10 @@
-package com.app.algodesk.backtest;
+package com.app.algodesk.service;
 
-import com.app.algodesk.strategies.StrategyFactory;
-import com.app.algodesk.strategies.TradingStrategy;
-import com.app.algodesk.candle.CandleInfo;
-import com.app.algodesk.candle.CandleService;
-import com.app.algodesk.candle.HistoricalDataRequest;
+import com.app.algodesk.backtest.StrategyFactory;
+import com.app.algodesk.backtest.TradingStrategy;
+import com.app.algodesk.models.BacktestResult;
+import com.app.algodesk.models.CandleInfo;
+import com.app.algodesk.models.HistoricalDataRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;

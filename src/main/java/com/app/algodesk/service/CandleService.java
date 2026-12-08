@@ -1,6 +1,8 @@
-package com.app.algodesk.candle;
+package com.app.algodesk.service;
 
-import com.app.algodesk.service.InstrumentService;
+import com.app.algodesk.appsetup.Intervals;
+import com.app.algodesk.models.CandleInfo;
+import com.app.algodesk.models.HistoricalDataRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;

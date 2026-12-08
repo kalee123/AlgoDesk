@@ -1,5 +1,6 @@
-package com.app.algodesk.candle;
+package com.app.algodesk.models;
 
+import com.app.algodesk.appsetup.Intervals;
 
 import java.time.LocalDateTime;
 

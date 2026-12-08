@@ -1,12 +1,13 @@
-package com.app.algodesk.backtest;
+package com.app.algodesk.controller;
 
-import com.app.algodesk.strategies.TradeDetails;
-
-import com.app.algodesk.strategies.StrategyFactory;
-import com.app.algodesk.strategies.TradingStrategy;
+import com.app.algodesk.backtest.StrategyFactory;
+import com.app.algodesk.backtest.TradingStrategy;
 import com.app.algodesk.exception.ApiExceptionHandler;
-import com.app.algodesk.candle.CandleInfo;
-import com.app.algodesk.candle.HistoricalDataRequest;
+import com.app.algodesk.models.BacktestResult;
+import com.app.algodesk.models.CandleInfo;
+import com.app.algodesk.models.HistoricalDataRequest;
+import com.app.algodesk.models.TradeDetails;
+import com.app.algodesk.service.StrategyService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

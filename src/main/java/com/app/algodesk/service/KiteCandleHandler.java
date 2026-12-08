@@ -1,9 +1,12 @@
-package com.app.algodesk.candle;
+package com.app.algodesk.service;
 
+import com.app.algodesk.appsetup.Intervals;
 import com.app.algodesk.appsetup.UrlConstants;
 import com.app.algodesk.authentication.RqInfo;
 import com.app.algodesk.authentication.UserAuthService;
 import com.app.algodesk.broker.kite.KiteApiClient;
+import com.app.algodesk.models.CandleInfo;
+import com.app.algodesk.models.CandleRange;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;

@@ -1,4 +1,4 @@
-package com.app.algodesk.candle;
+package com.app.algodesk.models;
 
 // One OHLC candle. time is the candle's start in epoch seconds (same as the candles API).
 // Prices are double, not BigDecimal: backtests do lots of indicator maths (averages, ratios)

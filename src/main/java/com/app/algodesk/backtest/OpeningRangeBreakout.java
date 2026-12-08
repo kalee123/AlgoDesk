@@ -1,7 +1,8 @@
-package com.app.algodesk.strategies;
+package com.app.algodesk.backtest;
 
-import com.app.algodesk.candle.CandleInfo;
-import com.app.algodesk.strategies.TradeDetails.Direction;
+import com.app.algodesk.models.CandleInfo;
+import com.app.algodesk.models.TradeDetails;
+import com.app.algodesk.models.TradeDetails.Direction;
 
 import java.time.Instant;
 import java.time.LocalDate;

@@ -1,7 +1,7 @@
 package com.app.algodesk.controller;
 
-import com.app.algodesk.candle.HistoricalDataRequest;
-import com.app.algodesk.candle.CandleService;
+import com.app.algodesk.models.HistoricalDataRequest;
+import com.app.algodesk.service.CandleService;
 import com.app.algodesk.service.InstrumentService;
 import org.json.JSONArray;
 import org.springframework.http.MediaType;
