@@ -24,10 +24,13 @@ public interface InstrumentRepository extends JpaRepository<InstrumentEntity, Lo
     // Search box ranking: "NIFTY" matches thousands of options, so put the useful rows first:
     // exact symbol match, then indices, stocks, futures, options; NSE before BSE; nearest expiry first.
     // query must already be upper-cased; pass a Pageable to limit the result count.
+    // includeOptions = false drops CE/PE contracts in the query itself, so the 20 results are all useful rows.
+    // The brackets around the two LIKEs matter: AND binds tighter than OR.
     @Query("""
             SELECT i FROM InstrumentEntity i
-            WHERE UPPER(i.tradingsymbol) LIKE CONCAT(:query, '%')
-               OR UPPER(i.name) LIKE CONCAT(:query, '%')
+            WHERE (UPPER(i.tradingsymbol) LIKE CONCAT(:query, '%')
+                   OR UPPER(i.name) LIKE CONCAT(:query, '%'))
+              AND (:includeOptions = true OR COALESCE(i.instrumentType, '') NOT IN ('CE', 'PE'))
             ORDER BY
                 CASE WHEN UPPER(i.tradingsymbol) = :query THEN 0 ELSE 1 END,
                 CASE
@@ -40,5 +43,6 @@ public interface InstrumentRepository extends JpaRepository<InstrumentEntity, Lo
                 i.expiry ASC NULLS FIRST,
                 i.tradingsymbol
             """)
-    List<InstrumentEntity> search(@Param("query") String query, Pageable pageable);
+    List<InstrumentEntity> search(@Param("query") String query, @Param("includeOptions") boolean includeOptions,
+                                  Pageable pageable);
 }

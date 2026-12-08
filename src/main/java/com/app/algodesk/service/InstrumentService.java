@@ -34,15 +34,15 @@ public class InstrumentService {
                 .getInstrumentToken();
     }
 
-    // Search box on the Market Watch page
-    public String search(String query) {
+    // Search boxes: Market Watch includes options, Backtest/Compare don't (strategies run on the underlying)
+    public String search(String query, boolean includeOptions) {
         // % and _ are LIKE wildcards; drop them so the user's text is matched literally
         String q = query == null ? "" : query.trim().toUpperCase().replaceAll("[%_]", "");
         if (q.length() < MIN_QUERY_LENGTH) {
             return "[]";
         }
 
-        List<InstrumentEntity> found = instrumentRepository.search(q, PageRequest.of(0, MAX_RESULTS));
+        List<InstrumentEntity> found = instrumentRepository.search(q, includeOptions, PageRequest.of(0, MAX_RESULTS));
 
         // instrument_token is left out on purpose: the browser identifies instruments by exchange + symbol
         JSONArray result = new JSONArray();

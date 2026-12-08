@@ -37,7 +37,7 @@ searchInput.addEventListener("input", () => {
 async function search(query) {
     const requestId = ++latestSearch;
     try {
-        const items = await api("/api/instruments/search?q=" + encodeURIComponent(query));
+        const items = await api("/api/instruments/search?options=false&q=" + encodeURIComponent(query));
         if (requestId !== latestSearch) {
             return;
         }

@@ -21,10 +21,12 @@ public class InstrumentController {
         this.candleService = candleService;
     }
 
-    //  /api/instruments/search?q=reli
+    //  /api/instruments/search?q=reli             -> everything, options included
+    //  /api/instruments/search?q=nifty&options=false -> no CE/PE contracts
     @GetMapping("/search")
-    public String search(@RequestParam(name = "q", defaultValue = "") String q) {
-        return instrumentService.search(q);
+    public String search(@RequestParam(name = "q", defaultValue = "") String q,
+                         @RequestParam(name = "options", defaultValue = "true") boolean options) {
+        return instrumentService.search(q, options);
     }
 
     // e.g. /api/instruments/NSE/RELIANCE/candles?interval=5minute&from=2025-01-01&to=2025-03-31
