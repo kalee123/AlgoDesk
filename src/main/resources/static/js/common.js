@@ -6,19 +6,56 @@ const NAV_ITEMS = [
     { page: "holdings",  label: "Holdings",  href: "/holdings" },
     { page: "positions", label: "Positions", href: "/positions" },
     { page: "market-watch", label: "Market Watch", href: "/market-watch" },
-    { page: "option-chain", label: "Option Chain", href: "/option-chain" },
-    { page: "backtest", label: "Backtest", href: "/backtest" },
-    { page: "compare",  label: "Compare",  href: "/compare" },
+    {
+        label: "Analyse",
+        children: [
+            { page: "option-chain", label: "Option Chain", href: "/option-chain" },
+            { page: "backtest", label: "Backtest", href: "/backtest" },
+            { page: "compare",  label: "Compare",  href: "/compare" },
+        ],
+    },
 ];
 
 const PROFILE_CACHE_KEY = "algodesk.profile";
+const LAST_SUBTAB_KEY = "algodesk.lastSubtab.";   // + group label: where "Analyse" takes you back to
+
+// A group's top link opens the sub-tab used last (first one by default)
+function groupHref(item) {
+    try {
+        const saved = localStorage.getItem(LAST_SUBTAB_KEY + item.label);
+        if (item.children.some(c => c.href === saved)) {
+            return saved;
+        }
+    } catch (e) { /* storage blocked: use the default */ }
+    return item.children[0].href;
+}
+
+// Groups (like Analyse) show a second row of tabs under the navbar on their pages
+function renderSubnav(current) {
+    const group = NAV_ITEMS.find(item => item.children && item.children.some(c => c.page === current));
+    if (!group) {
+        return;
+    }
+    const active = group.children.find(c => c.page === current);
+    try { localStorage.setItem(LAST_SUBTAB_KEY + group.label, active.href); } catch (e) { /* not remembered */ }
+
+    const subnav = document.createElement("nav");
+    subnav.className = "subnav";
+    subnav.setAttribute("aria-label", group.label);
+    subnav.innerHTML = group.children.map(c =>
+        `<a href="${c.href}" class="${c === active ? "active" : ""}"${c === active ? ' aria-current="page"' : ""}>${c.label}</a>`
+    ).join("");
+    document.getElementById("app-nav").after(subnav);
+}
 
 // Fills <header id="app-nav"> and highlights the link matching <body data-page="...">
 function renderNav() {
     const current = document.body.dataset.page;
-    const links = NAV_ITEMS.map(item =>
-        `<a href="${item.href}" class="${item.page === current ? "active" : ""}">${item.label}</a>`
-    ).join("");
+    const links = NAV_ITEMS.map(item => {
+        const isActive = item.children ? item.children.some(c => c.page === current) : item.page === current;
+        const href = item.children ? groupHref(item) : item.href;
+        return `<a href="${href}" class="${isActive ? "active" : ""}">${item.label}</a>`;
+    }).join("");
     // <details> gives an open/close dropdown without any JS
     document.getElementById("app-nav").innerHTML = `
         <a class="brand" href="/dashboard">AlgoDesk</a>
@@ -50,6 +87,7 @@ function renderNav() {
             menu.open = false;
         }
     });
+    renderSubnav(current);
     loadAccount();
 }
 
