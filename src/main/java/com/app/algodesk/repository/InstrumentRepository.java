@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,4 +46,29 @@ public interface InstrumentRepository extends JpaRepository<InstrumentEntity, Lo
             """)
     List<InstrumentEntity> search(@Param("query") String query, @Param("includeOptions") boolean includeOptions,
                                   Pageable pageable);
+
+    // ---------- Option chain ----------
+    // Option contracts live in NFO-OPT (NSE) and BFO-OPT (BSE); 'name' is the underlying, e.g. NIFTY, RELIANCE
+
+    @Query("""
+            SELECT DISTINCT i.name FROM InstrumentEntity i
+            WHERE i.segment IN ('NFO-OPT', 'BFO-OPT') AND i.name IS NOT NULL
+            ORDER BY i.name
+            """)
+    List<String> findOptionUnderlyings();
+
+    @Query("""
+            SELECT DISTINCT i.expiry FROM InstrumentEntity i
+            WHERE i.name = :name AND i.segment IN ('NFO-OPT', 'BFO-OPT') AND i.expiry >= :from
+            ORDER BY i.expiry
+            """)
+    List<LocalDate> findOptionExpiries(@Param("name") String name, @Param("from") LocalDate from);
+
+    // Every CE and PE of one underlying for one expiry (one row per contract)
+    @Query("""
+            SELECT i FROM InstrumentEntity i
+            WHERE i.name = :name AND i.expiry = :expiry AND i.segment IN ('NFO-OPT', 'BFO-OPT')
+            ORDER BY i.strike, i.instrumentType
+            """)
+    List<InstrumentEntity> findOptionContracts(@Param("name") String name, @Param("expiry") LocalDate expiry);
 }

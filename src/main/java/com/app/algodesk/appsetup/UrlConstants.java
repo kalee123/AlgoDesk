@@ -28,5 +28,7 @@ public class UrlConstants {
 
     // Last price + today's OHLC for up to 1000 instruments: /quote/ohlc?i=NSE:INFY&i=BSE:SENSEX
     public static final String KITE_QUOTE_OHLC_PATH = "/quote/ohlc";
+    public static final String KITE_QUOTE_LTP_PATH = "/quote/ltp";
+    public static final String KITE_QUOTE_PATH = "/quote";   // full quote: ltp, ohlc, volume, oi, depth
 
 }

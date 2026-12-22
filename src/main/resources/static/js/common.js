@@ -6,6 +6,7 @@ const NAV_ITEMS = [
     { page: "holdings",  label: "Holdings",  href: "/holdings" },
     { page: "positions", label: "Positions", href: "/positions" },
     { page: "market-watch", label: "Market Watch", href: "/market-watch" },
+    { page: "option-chain", label: "Option Chain", href: "/option-chain" },
     { page: "backtest", label: "Backtest", href: "/backtest" },
     { page: "compare",  label: "Compare",  href: "/compare" },
 ];

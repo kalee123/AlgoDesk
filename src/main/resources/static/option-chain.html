@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option Chain · AlgoDesk</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/app.css">
+<script src="/js/theme.js"></script>
+</head>
+<body data-page="option-chain">
+<header id="app-nav" class="navbar"></header>
+
+<main class="oc-page">
+    <!-- What to show: underlying, expiry, how many strikes -->
+    <div class="card oc-controls">
+        <div class="oc-control">
+            <span class="label">Underlying</span>
+            <div class="oc-underlying">
+                <div class="interval-group" id="quick-picks" role="group" aria-label="Popular underlyings">
+                    <button type="button" class="interval" data-symbol="NIFTY">NIFTY</button>
+                    <button type="button" class="interval" data-symbol="BANKNIFTY">BANKNIFTY</button>
+                    <button type="button" class="interval" data-symbol="FINNIFTY">FINNIFTY</button>
+                    <button type="button" class="interval" data-symbol="SENSEX">SENSEX</button>
+                </div>
+                <div class="search-box oc-search">
+                    <input id="underlying-search" class="search-input" type="search" autocomplete="off"
+                           placeholder="Other, e.g. reliance" aria-label="Search underlyings">
+                    <ul id="underlying-results" class="search-results" hidden></ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="oc-control">
+            <span class="label">Expiry</span>
+            <div class="interval-group oc-wrap" id="expiries" role="group" aria-label="Expiry"></div>
+        </div>
+
+        <div class="oc-control">
+            <span class="label">Strikes</span>
+            <div class="interval-group" id="strike-counts" role="group" aria-label="Strikes each side of ATM">
+                <button type="button" class="interval" data-strikes="5">±5</button>
+                <button type="button" class="interval active" data-strikes="10">±10</button>
+                <button type="button" class="interval" data-strikes="20">±20</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="status" class="status">Loading…</div>
+
+    <div id="content" hidden>
+        <!-- One line with the numbers that matter at a glance -->
+        <div class="oc-summary">
+            <span class="symbol" id="oc-symbol"></span>
+            <span><span class="muted">Spot</span> <strong id="oc-spot"></strong></span>
+            <span><span class="muted">ATM</span> <strong id="oc-atm"></strong></span>
+            <span><span class="muted">PCR</span> <strong id="oc-pcr"></strong></span>
+            <span><span class="muted">Lot</span> <strong id="oc-lot"></strong></span>
+            <span class="oc-summary-right">
+                <span class="muted small" id="oc-updated"></span>
+                <button type="button" class="button-ghost oc-refresh" id="auto-refresh" aria-pressed="true">Auto-refresh on</button>
+            </span>
+        </div>
+        <p id="oc-error" class="bt-error" hidden></p>
+
+        <div class="table-wrap oc-table-wrap">
+            <table class="oc-table">
+                <thead>
+                <tr class="oc-sides">
+                    <th colspan="4" class="oc-calls-head">Calls</th>
+                    <th class="oc-strike"></th>
+                    <th colspan="4" class="oc-puts-head">Puts</th>
+                </tr>
+                <tr>
+                    <th class="num">OI</th>
+                    <th class="num">Volume</th>
+                    <th class="num">Chg %</th>
+                    <th class="num">LTP</th>
+                    <th class="oc-strike">Strike</th>
+                    <th class="num">LTP</th>
+                    <th class="num">Chg %</th>
+                    <th class="num">Volume</th>
+                    <th class="num">OI</th>
+                </tr>
+                </thead>
+                <tbody id="chain-body"></tbody>
+            </table>
+        </div>
+        <p class="muted small oc-note">
+            Shaded cells are in the money · bars show open interest relative to the largest on each side ·
+            PCR = put OI / call OI of the strikes shown
+        </p>
+    </div>
+</main>
+
+<script src="/js/common.js"></script>
+<script src="/js/option-chain.js"></script>
+</body>
+</html>

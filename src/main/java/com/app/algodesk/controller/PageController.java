@@ -35,6 +35,11 @@ public class PageController {
         return page("market-watch");
     }
 
+    @GetMapping(value = "/option-chain", produces = MediaType.TEXT_HTML_VALUE)
+    public Resource optionChain() {
+        return page("option-chain");
+    }
+
     // /backtest and /backtest/orb serve the same page; the script reads the strategy from the path
     @GetMapping(value = {"/backtest", "/backtest/{strategy}"}, produces = MediaType.TEXT_HTML_VALUE)
     public Resource backtest() {
