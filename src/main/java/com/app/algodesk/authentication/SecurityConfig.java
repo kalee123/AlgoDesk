@@ -1,5 +1,6 @@
 package com.app.algodesk.authentication;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -23,6 +24,9 @@ public class SecurityConfig {
                 // Spring's built-in /logout would hijack ours; AuthController handles logout
                 .logout(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
+                        // Live-tick streams (SSE) finish on an ASYNC dispatch that SessionAuthFilter skips;
+                        // the original request was already authenticated, so let that second pass through
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         .requestMatchers(SessionAuthFilter.PUBLIC_PATHS).permitAll()
                         .requestMatchers("/css/**").permitAll()
                         .anyRequest().authenticated()

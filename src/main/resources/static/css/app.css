@@ -1386,3 +1386,35 @@ td.num, th.num {
     .oc-summary-right { margin-left: 0; }
     .oc-search { width: 100%; }
 }
+
+/* ---------- Live ticks badge (Market Watch chart header) ---------- */
+
+.live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.live-badge::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.live-badge.live { color: var(--pos); }
+.live-badge.live::before { animation: live-pulse 1.6s ease-in-out infinite; }
+.live-badge.reconnecting { color: var(--neg); }
+
+@keyframes live-pulse {
+    50% { opacity: .3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .live-badge.live::before { animation: none; }
+}

@@ -94,6 +94,9 @@ let selected = null;   // { exchange, symbol }
 let currentInterval = "day";
 let chart, candleSeries, volumeSeries;
 let lastCandle = null;
+let lastVolume = 0;          // volume of the last candle, grown by live ticks
+let hasVolumeBars = false;   // indices have no volume
+let hovering = false;        // while the crosshair is on a candle, the legend shows that candle
 let latestChartRequest = 0;
 
 function cssVar(name) {
@@ -139,6 +142,7 @@ function createChart() {
 
     chart.subscribeCrosshairMove(param => {
         const candle = param.seriesData && param.seriesData.get(candleSeries);
+        hovering = !!candle;
         renderLegend(candle || lastCandle);
     });
 
@@ -183,6 +187,7 @@ async function loadCandles() {
         createChart();
     }
     const requestId = ++latestChartRequest;
+    stopLive();   // ticks for the old instrument/interval must not land on the new chart
     showChartStatus("Loading…");
     try {
         const path = `/api/instruments/${encodeURIComponent(selected.exchange)}/${encodeURIComponent(selected.symbol)}`
@@ -198,14 +203,15 @@ async function loadCandles() {
         const up = withAlpha(cssVar("--candle-up"), 0.4);
         const down = withAlpha(cssVar("--candle-down"), 0.4);
         // Indices have no volume (always 0); skip the bars instead of drawing a flat line
-        const hasVolume = data.some(c => c.volume > 0);
-        const volumes = hasVolume ? data.map(c => ({
+        hasVolumeBars = data.some(c => c.volume > 0);
+        const volumes = hasVolumeBars ? data.map(c => ({
             time: c.time + IST_OFFSET_SECONDS, value: c.volume, color: c.close >= c.open ? up : down,
         })) : [];
 
         candleSeries.setData(candles);
         volumeSeries.setData(volumes);
         lastCandle = candles[candles.length - 1] || null;
+        lastVolume = data.length ? data[data.length - 1].volume : 0;
         renderLegend(lastCandle);
 
         if (candles.length > VISIBLE_CANDLES) {
@@ -214,11 +220,102 @@ async function loadCandles() {
             chart.timeScale().fitContent();
         }
         showChartStatus(candles.length ? "" : "No candles for this interval");
+        if (lastCandle) {
+            startLive();   // history first, then live ticks keep the last candle moving
+        }
     } catch (e) {
         if (requestId === latestChartRequest) {
             showChartStatus("Could not load chart");
         }
     }
+}
+
+// ---------- Live ticks ----------
+// The server pushes every trade price over Server-Sent Events; the browser folds them into candles.
+
+const MARKET_OPEN_SECONDS = 9 * 3600 + 15 * 60;   // intraday candles are counted from 09:15 IST
+const INTERVAL_SECONDS = {
+    minute: 60, "3minute": 180, "5minute": 300, "15minute": 900, "30minute": 1800, "60minute": 3600, day: 86400,
+};
+
+let liveSource = null;
+let lastVolumeToday = null;   // ticks carry the day's running volume; a candle's volume is the difference
+
+// Start time of the candle a tick belongs to, on the chart's clock (IST shown as UTC).
+// Counted from 09:15, so 1h candles are 09:15, 10:15, ... like Kite's, not 09:00, 10:00.
+function bucketStart(chartSeconds) {
+    const dayStart = Math.floor(chartSeconds / 86400) * 86400;
+    if (currentInterval === "day") {
+        return dayStart;
+    }
+    const size = INTERVAL_SECONDS[currentInterval];
+    const sinceOpen = chartSeconds - dayStart - MARKET_OPEN_SECONDS;
+    return dayStart + MARKET_OPEN_SECONDS + Math.floor(sinceOpen / size) * size;
+}
+
+function applyTick(tick) {
+    if (!lastCandle) {
+        return;
+    }
+    const time = bucketStart(tick.t + IST_OFFSET_SECONDS);
+    if (time < lastCandle.time) {
+        return;   // older than the newest candle we already have
+    }
+    const volumeDelta = lastVolumeToday == null ? 0 : Math.max(0, tick.vol - lastVolumeToday);
+    lastVolumeToday = tick.vol;
+
+    if (time === lastCandle.time) {
+        // Same candle: stretch high/low, move close
+        lastCandle = {
+            ...lastCandle,
+            high: Math.max(lastCandle.high, tick.ltp),
+            low: Math.min(lastCandle.low, tick.ltp),
+            close: tick.ltp,
+        };
+        lastVolume += volumeDelta;
+    } else {
+        // The interval rolled over: start a new candle at this price
+        lastCandle = { time, open: tick.ltp, high: tick.ltp, low: tick.ltp, close: tick.ltp };
+        lastVolume = volumeDelta;
+    }
+
+    candleSeries.update(lastCandle);
+    if (hasVolumeBars) {
+        const color = withAlpha(cssVar(lastCandle.close >= lastCandle.open ? "--candle-up" : "--candle-down"), 0.4);
+        volumeSeries.update({ time, value: lastVolume, color });
+    }
+    if (!hovering) {
+        renderLegend(lastCandle);
+    }
+    setLiveStatus("live");
+}
+
+function startLive() {
+    stopLive();
+    const path = `/api/live/${encodeURIComponent(selected.exchange)}/${encodeURIComponent(selected.symbol)}`;
+    liveSource = new EventSource(path);
+    liveSource.addEventListener("ready", () => setLiveStatus("waiting"));
+    liveSource.addEventListener("tick", e => applyTick(JSON.parse(e.data)));
+    // EventSource retries on its own; just say so
+    liveSource.onerror = () => setLiveStatus("reconnecting");
+}
+
+function stopLive() {
+    if (liveSource) {
+        liveSource.close();
+        liveSource = null;
+    }
+    lastVolumeToday = null;
+    setLiveStatus(null);
+}
+
+function setLiveStatus(state) {
+    const badge = document.getElementById("live-status");
+    const labels = { live: "Live", waiting: "Live · no ticks yet", reconnecting: "Reconnecting…" };
+    badge.hidden = !state;
+    badge.className = "live-badge" + (state ? " " + state : "");
+    badge.textContent = labels[state] || "";
+    badge.title = state === "waiting" ? "Connected. Prices arrive while the market is open." : "";
 }
 
 // ---------- Selection ----------
